@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Especialmente para você</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital@0;1&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Playfair Display',serif;
+  background:radial-gradient(circle at top,#7a1c1c,#2b0808);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* FUNDO */
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.particle{position:absolute;top:-10%;opacity:.12;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(130vh) rotate(360deg);}}
+
+/* FRASES LATERAIS */
+.side{
+  position:fixed;width:180px;font-size:13px;opacity:.35;line-height:1.7;
+  animation:float 18s ease-in-out infinite;
+}
+.left{left:15px;top:30%;}
+.right{right:15px;top:55%;text-align:right;}
+@keyframes float{50%{transform:translateY(-30px);}}
+
+/* CONTEÚDO */
+main{position:relative;z-index:3;max-width:720px;margin:auto;padding:120px 20px;}
+h1{text-align:center;font-size:28px;margin-bottom:120px;opacity:0;animation:fade 3s forwards;}
+@keyframes fade{to{opacity:1;}}
+
+/* CARTAS */
+.card{
+  background:linear-gradient(180deg,#f0e0bd,#d8c08d);
+  color:#2b1c12;
+  padding:42px 34px;
+  margin:100px auto;
+  max-width:540px;
+  text-align:center;
+  border-radius:6px;
+  box-shadow:0 25px 60px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.15);
+  opacity:0;transform:translateY(60px);transition:2.2s;
+}
+.card.show{opacity:1;transform:none;}
+.card p{font-size:21px;line-height:1.9;}
+
+/* IMAGENS */
+.image-block{
+  display:flex;justify-content:center;margin:120px 0;
+  opacity:0;transform:scale(.9);transition:2.2s;
+}
+.image-block.show{opacity:1;transform:scale(1);}
+.image-block img{
+  width:200px;height:200px;object-fit:cover;
+  box-shadow:0 30px 60px rgba(0,0,0,.6);
+}
+.circle img{border-radius:50%;}
+.star img{
+  clip-path:polygon(
+    50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,
+    50% 70%,21% 91%,32% 57%,2% 35%,39% 35%
+  );
+}
+
+/* BOTÃO FINAL */
+.final-trigger{text-align:center;margin-top:180px;}
+#revealBtn{
+  background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.4);
+  color:#fff;padding:14px 26px;border-radius:30px;
+  cursor:pointer;
+}
+
+/* CENA FINAL */
+.final-scene{
+  position:fixed;inset:0;background:rgba(0,0,0,.92);
+  display:none;flex-direction:column;
+  justify-content:center;align-items:center;z-index:20;
+}
+.carousel{width:260px;height:260px;position:relative;margin-bottom:40px;}
+.carousel img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:0;transition:opacity 2s;border-radius:50%;
+}
+.carousel img.active{opacity:1;}
+.final-text{
+  font-family:'Cormorant Garamond', serif;
+  font-size:22px;
+  text-align:center;
+  line-height:1.8;
+  font-style:italic;
+}
+
+/* CRÉDITOS */
+#credits{
+  position:fixed;inset:0;background:#000;
+  display:none;overflow:hidden;z-index:40;
+  transition:opacity 2.5s, background 4s;
+}
+.credits-text{
+  position:absolute;
+  bottom:-100%;
+  width:100%;
+  max-width:680px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:16px;
+  line-height:2;
+  text-align:center;
+  padding:40px 20px;
+}
+
+/* PÓS-CRÉDITOS */
+#postCredits{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:60;
+  font-size:22px;
+  text-align:center;
+}
+
+.post-word{
+  opacity:0;
+  animation:fadeWord 2.5s forwards;
+  margin:8px 0;
+}
+@keyframes fadeWord{
+  from{opacity:0; transform:translateY(25px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* EXPLOSÕES */
+.purple{
+  position:absolute;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:radial-gradient(circle,#b57aff,#5b2a86);
+  animation:explode 2.8s ease-out forwards;
+}
+@keyframes explode{
+  to{transform:translate(var(--x),var(--y)) scale(0);opacity:0;}
+}
+
+/* INTRO */
+#introText{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.92);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  font-family:'Cormorant Garamond', serif;
+  font-size:26px;
+  line-height:1.8;
+  z-index:50;
+  opacity:0;
+  transition:opacity 2.5s;
+  backdrop-filter: blur(6px);
+}
+
+#openLetter{
+  margin-top:30px;
+  padding:12px 26px;
+  border-radius:30px;
+  border:1px solid rgba(255,255,255,.5);
+  background:rgba(255,255,255,.15);
+  color:#fff;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="introText">
+  <div>
+    <strong>Eu pensei em fazer algo simples.</strong><br>
+    Mas quando pensei em você,<br>
+    o simples já não bastava.<br><br>
+    <button id="openLetter">Abrir</button>
+  </div>
+</div>
+
+<audio id="bgMusic" src="musica.mp3" loop preload="auto" playsinline></audio>
+<audio id="eraArte" src="era-arte.mp3" preload="auto" playsinline></audio>
+
+<div id="ambient"></div>
+
+<div class="side left">“Tem coisas que florescem<br>mesmo quando ninguém vê.”</div>
+<div class="side right">“Te encontrar foi como<br>descanso.”</div>
+
+<main>
+<h1>Especialmente para você</h1>
+
+<div class="card"><p>“Eu não te amo só pelo que você é,<br>mas por quem eu me torno quando você existe.”</p></div>
+<div class="image-block circle"><img src="img1.jpg"></div>
+
+<div class="card"><p><strong>EU ADMIRO EM VOCÊ</strong><br><br>
+Seu sorriso,<br>seu jeito,<br>sua força,<br>seu carinho,<br>sua presença.</p></div>
+
+<div class="image-block star"><img src="img2.jpg"></div>
+
+<div class="card"><p>“Eu te amo nos detalhes que ninguém vê,<br>e nos silêncios que só você entende.”</p></div>
+
+<div class="image-block circle"><img src="img3.jpg"></div>
+<div class="image-block star"><img src="img4.jpg"></div>
+
+<div class="final-trigger">
+<button id="revealBtn">Para você, Bianca Ricoboni</button>
+</div>
+</main>
+
+<div class="final-scene" id="finalScene">
+  <div class="carousel">
+    <img src="img1.jpg" class="active">
+    <img src="img2.jpg">
+    <img src="img3.jpg">
+    <img src="img4.jpg">
+  </div>
+  <div class="final-text" id="finalText"></div>
+</div>
+
+<div id="credits">
+  <div class="credits-text" id="creditsText">
+    Ela era arte.<br><br>
+    Mais bonita que as pinturas de Van Gogh,<br>
+    que os olhos de Capitu e as músicas de Chico Buarque.<br><br>
+    Nenhuma arte de Pablo Picasso chegava aos pés dos seus traços.<br><br>
+    Ela era aquelas metáforas com significado profundo.<br><br>
+    Eram aqueles livros que quanto mais você lia,<br>
+    mais queria ir fundo.<br><br>
+    Todos podiam estar olhando para mim,<br>
+    mas era nela que eu me via.<br><br>
+    Feito com carinho<br>~ Pablo...
+  </div>
+</div>
+
+<div id="postCredits"></div>
+
+<script>
+const eraArte = document.getElementById("eraArte");
+const introText = document.getElementById("introText");
+const openLetter = document.getElementById("openLetter");
+const btn = document.getElementById("revealBtn");
+const scene = document.getElementById("finalScene");
+const imgs = document.querySelectorAll(".carousel img");
+const text = document.getElementById("finalText");
+const credits = document.getElementById("credits");
+const creditsText = document.getElementById("creditsText");
+const post = document.getElementById("postCredits");
+const bgMusic = document.getElementById("bgMusic");
+
+/* segurança mobile */
+bgMusic.pause();
+bgMusic.currentTime = 0;
+bgMusic.volume = 0.45;
+
+/* INTRO */
+window.addEventListener("load", () => {
+  introText.style.display = "flex";
+  setTimeout(() => introText.style.opacity = 1, 50);
+});
+
+openLetter.onclick = () => {
+
+  document.body.style.overflow = "hidden";
+
+setTimeout(()=>{
+  document.body.style.overflow = "auto";
+},2000);
+
+  openLetter.style.opacity = 0;
+  openLetter.style.transform = "scale(.9)";
+  
+  setTimeout(()=>{
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(()=>{});
+    
+    introText.style.opacity = 0;
+    setTimeout(() => introText.style.display = "none", 2500);
+
+  },400);
+};
+
+/* FADE DE ÁUDIO */
+function fadeOut(audio,time=2000){
+  let step = audio.volume/(time/50);
+  const f = setInterval(()=>{
+    audio.volume = Math.max(0,audio.volume-step);
+    if(audio.volume<=0){
+      audio.pause();
+      clearInterval(f);
+    }
+  },50);
+}
+function fadeIn(audio,time=2000){
+  audio.volume = 0;
+  audio.play().catch(()=>{});
+  let step = 1/(time/50);
+  const f = setInterval(()=>{
+    audio.volume = Math.min(1,audio.volume+step);
+    if(audio.volume>=1) clearInterval(f);
+  },50);
+}
+
+/* OBSERVER */
+const obs = new IntersectionObserver(e=>{
+  e.forEach(i=>i.isIntersecting && i.target.classList.add('show'));
+},{threshold:.4});
+document.querySelectorAll('.card,.image-block').forEach(el=>obs.observe(el));
+
+/* PARTÍCULAS */
+const amb = document.getElementById('ambient');
+setInterval(()=>{
+  const p = document.createElement('div');
+  p.className='particle';
+  p.innerHTML=Math.random()>.5?'🌸':'✦';
+  p.style.left=Math.random()*100+'vw';
+  p.style.fontSize=12+Math.random()*22+'px';
+  p.style.animationDuration=10+Math.random()*14+'s';
+  amb.appendChild(p);
+  setTimeout(()=>p.remove(),24000);
+},260);
+
+/* FINAL SURPRESA */
+let started = false;
+const linesFinal = [
+  "Nem toda flor se destaca,",
+  "mas algumas ficam.",
+  "",
+  "A gente reconhece,",
+  "não pelo olhar,",
+  "mas pelo tempo."
+];
+
+btn.onclick = () => { 
+  if(started) return;
+  started = true;
+
+  scene.style.display = "flex";
+  scene.style.opacity = 0;
+  setTimeout(()=>scene.style.opacity=1,80);
+
+  let idx = 0;
+  setInterval(()=>{
+    imgs.forEach(i=>i.classList.remove("active"));
+    imgs[idx].classList.add("active");
+    idx = (idx+1)%imgs.length;
+  },3500);
+
+  let i = 0;
+  function type(){
+    if(i < linesFinal.length){
+      text.innerHTML += linesFinal[i++] + "<br>";
+      setTimeout(type,1200);
+    } else {
+      setTimeout(startCredits,3000);
+    }
+  }
+  setTimeout(type,2000);
+};
+
+/* EXPLOSÕES */
+function explode(container){
+  const p = document.createElement("div");
+  p.className = "purple";
+  p.style.left = Math.random()*100+"vw";
+  p.style.top = Math.random()*100+"vh";
+  p.style.setProperty("--x",(Math.random()*200-100)+"px");
+  p.style.setProperty("--y",(Math.random()*200-100)+"px");
+  container.appendChild(p);
+  setTimeout(()=>p.remove(),3000);
+}
+
+function crossfade(from, to, duration = 3000){
+
+  const fromStart = from.volume;
+  const toTarget = fromStart;
+
+  to.volume = 0;
+  to.currentTime = 1.2;
+  to.play().catch(()=>{});
+
+  const steps = 30;
+  const stepTime = duration / steps;
+
+  let n = 0;
+
+  const fade = setInterval(()=>{
+
+    n++;
+
+    from.volume = Math.max(0, fromStart * (1 - n/steps));
+    to.volume   = Math.min(toTarget, toTarget * (n/steps));
+
+    if(n >= steps){
+      clearInterval(fade);
+      from.pause();
+    }
+
+  }, stepTime);
+}
+
+/* CRÉDITOS */
+function startCredits(){
+  scene.style.display = "none";
+  credits.style.display = "block";
+
+ setTimeout(()=>{
+
+  eraArte.currentTime = 0.6; // corta o silêncio inicial
+  crossfade(bgMusic, eraArte, 1800);
+
+},1500);
+
+  setInterval(()=>explode(credits),450);
+
+  let pos = -window.innerHeight;
+  const scroll = setInterval(()=>{
+    pos += 0.35;
+    creditsText.style.bottom = pos + "px";
+    if(pos > window.innerHeight){
+      clearInterval(scroll);
+      setTimeout(showPostCredits,2500);
+    }
+  },16);
+}
+
+/* PÓS-CRÉDITOS */
+function showPostCredits(){
+
+  credits.style.opacity = 0;
+
+  setTimeout(()=>{
+
+    credits.style.display = "none";
+    post.style.display = "flex";
+    credits.style.background = "#050505";
+
+    setInterval(()=>explode(post),500);
+
+    const lines = [
+      "Eu não planejei sentir tudo isso.",
+      "Só aconteceu.",
+      "",
+      "Você chegou e ficou,",
+      "e aos poucos virou parte dos meus dias,",
+      "do que me faz bem,",
+      "do que eu quero por perto.",
+      "",
+      "Então eu não quero mais só sentir —",
+      "eu quero escolher você.",
+      "",
+      "Você virou presença,",
+      "virou vontade,",
+      "virou escolha.",
+      "",
+      "Com muito amor",
+      "Pablo Oliveira"
+    ];
+
+    let i = 0;
+
+    function show(){
+      if(i < lines.length){
+        const el = document.createElement("div");
+        el.className = "post-word";
+        el.innerHTML = lines[i++] || "&nbsp;";
+        post.appendChild(el);
+        setTimeout(show,1800);
+      }
+    }
+
+    show();
+
+  },1200); // <- único timeout agora
+}
+
+eraArte.onended = () => {
+  // tela escura + silêncio fica MUITO cinematográfico
+};
+</script>
+
+</body>
+</html>
